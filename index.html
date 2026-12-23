@@ -561,7 +561,7 @@ async function pollStocks(){const px=proxyURL();let ok=false;
  liveStatus();clearTimeout(LIVE.pt);LIVE.pt=setTimeout(pollStocks,px&&ok?(document.hidden?30000:1000):60000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&proxyURL()){clearTimeout(LIVE.pt);pollStocks()}});
 /* ===== 분봉·시간봉 ===== */
-const INTRA={},USY={NDX:'^NDX',SNDK:'SNDK',CRWD:'CRWD',ANT:'ANT'},KRN={KOSPI:['index','KOSPI','^KS11'],SEC:['item','005930','005930.KS'],SKH:['item','000660','000660.KS']};
+const INTRA={},USY={NDX:'^NDX',SNDK:'SNDK',CRWD:'CRWD',ANT:'ANT',CSCO:'CSCO'},KRN={KOSPI:['index','KOSPI','^KS11'],SEC:['item','005930','005930.KS'],SKH:['item','000660','000660.KS']};
 const PX=u=>proxyURL().replace(/\/$/,'')+'/?u='+encodeURIComponent(u);
 function aggTF(rows,sec){const m=new Map();for(const r of rows){const k=Math.floor(r[0]/sec)*sec,b=m.get(k);if(!b)m.set(k,[k,r[1],r[2],r[3],r[4],r[5]]);else{b[2]=Math.max(b[2],r[2]);b[3]=Math.min(b[3],r[3]);b[4]=r[4];b[5]+=r[5]}}return [...m.values()].sort((a,b)=>a[0]-b[0])}
 const YB={'1m':['1m','5d'],'3m':['1m','5d'],'5m':['5m','1mo'],'15m':['15m','1mo'],'30m':['30m','1mo'],'45m':['15m','1mo'],'1h':['60m','1y'],'2h':['60m','2y'],'3h':['60m','2y'],'4h':['60m','2y']};
@@ -586,7 +586,7 @@ function startIntraLive(){if(IWS){IWS.onclose=null;try{IWS.close()}catch(e){}IWS
  else ITM=setInterval(()=>{if(document.hidden)return;fetchIntra(k,tf).then(a=>{if(a.length&&INTRA[key]){INTRA[key].bars=a;if(cur===k&&iv===tf){LIVE.idirty=true;schedLive()}}}).catch(()=>{})},3000)}
 
 /* ===== 종목 검색·추가 ===== */
-const NVP={NDX:'worldstock/index/.NDX',SNDK:'worldstock/stock/SNDK.O',CRWD:'worldstock/stock/CRWD.O',ANT:'worldstock/stock/ANT.O',AHN:'domestic/stock/053800',KOSPI:'domestic/index/KOSPI',SEC:'domestic/stock/005930',SKH:'domestic/stock/000660'},ADDED=[];
+const NVP={NDX:'worldstock/index/.NDX',SNDK:'worldstock/stock/SNDK.O',CRWD:'worldstock/stock/CRWD.O',ANT:'worldstock/stock/ANT.O',CSCO:'worldstock/stock/CSCO.O',AHN:'domestic/stock/053800',KOSPI:'domestic/index/KOSPI',SEC:'domestic/stock/005930',SKH:'domestic/stock/000660'},ADDED=[];
 const YIDX={'.IXIC':'^IXIC','.NDX':'^NDX','.DJI':'^DJI','.INX':'^GSPC','.SOX':'^SOX',KOSPI:'^KS11',KOSDAQ:'^KQ11',KPI200:'^KS200'};
 function saveAdded(){try{localStorage.setItem('bh-tv-wl2',JSON.stringify(ADDED))}catch(e){}}
 function decOf(p){return p>=1000?0:p>=10?2:p>=1?3:p>=0.01?5:7}
