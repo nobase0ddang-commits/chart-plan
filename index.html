@@ -602,8 +602,8 @@ function restartBn(){if(LIVE.ws){const w=LIVE.ws;LIVE.ws=null;try{w.close()}catc
 async function nvQuote(k){const p=NVP[k];if(!p)return;const d=(await (await fetch(PX('https://polling.finance.naver.com/api/realtime/'+p))).json()).datas[0],n=x=>{const v=parseFloat(String(x==null?'':x).replace(/,/g,''));return isFinite(v)?v:null};
  const day=(d.localTradedAt||'').slice(0,10),o=n(d.openPriceRaw||d.openPrice),h=n(d.highPriceRaw||d.highPrice),l=n(d.lowPriceRaw||d.lowPrice),c=n(d.closePriceRaw||d.closePrice),v=n(d.accumulatedTradingVolumeRaw)||0;
  if(day&&o&&c)mergeBars(k,[[day,o,h||c,l||c,c,p.includes('index')&&KRN[k]?v/1000:v]])}
-let extraTick=0;
-function pollExtra(){extraTick++;if(!document.hidden){for(const k of DATA.order){const S=DATA.sym[k];if(!S.added||BN[k]||!NVP[k]||S.bars.length<2)continue;if(k===cur||extraTick%15===0)nvQuote(k).catch(()=>{})}}setTimeout(pollExtra,1000)}
+let extraTick=0;const WKS=['NDX','SNDK','KOSPI','SEC','SKH'];
+function pollExtra(){extraTick++;if(!document.hidden){for(const k of DATA.order){const S=DATA.sym[k];if(BN[k]||!NVP[k]||S.bars.length<2||(!S.added&&WKS.includes(k)))continue;if((k===cur&&extraTick%3===0)||extraTick%15===0)nvQuote(k).catch(()=>{})}}setTimeout(pollExtra,1000)}
 function addSym(d,go_){regSym(d);if(!ADDED.some(x=>x.k===d.k)&&!d.builtin){ADDED.push(d);saveAdded()}renderWatch();ensureDaily(d.k).then(()=>{renderWatch();if(cur===d.k&&!intra())load(d.k)}).catch(()=>{});if(go_)go(d.k)}
 function removeSym(k){const i=ADDED.findIndex(x=>x.k===k);if(i<0)return;ADDED.splice(i,1);saveAdded();DATA.order=DATA.order.filter(x=>x!==k);if(cur===k)go(DATA.order[0]);renderWatch()}
 let BNLIST=null;
